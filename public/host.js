@@ -368,24 +368,29 @@ function finals() {
 
 function podium() {
   const main = S.standings.main;
-  const top3 = main.slice(0, 3);
+  // Group everything on places 1-3 so shared places stand on the same block.
+  const onPod = main.filter((it) => it.place <= 3);
+  const groups = {};
+  onPod.forEach((it) => { (groups[it.place] = groups[it.place] || []).push(it); });
   const heights = { 1: 300, 2: 220, 3: 160 };
   const colors = { 1: '#FFD23F', 2: '#C9D1E6', 3: '#FF8A3D' };
-  const slotOrder = [1, 0, 2].filter((i) => top3[i]); // 2nd, 1st, 3rd
-  // reveal order: 3rd, then 2nd, then 1st (index in top3 -> start time in seconds)
-  const delay = { 2: POD.start, 1: POD.start + POD.step, 0: POD.start + POD.step * 2 };
+  const slotOrder = [2, 1, 3].filter((pl) => groups[pl]); // 2nd, 1st, 3rd
+  // reveal order: 3rd, then 2nd, then 1st
+  const delay = { 3: POD.start, 2: POD.start + POD.step, 1: POD.start + POD.step * 2 };
   const anim = podiumAnimate;
-  const pods = slotOrder.map((i) => {
-    const it = top3[i];
-    const place = Math.min(it.place, 3);
-    const d = delay[i];
-    return `<div class="pod ${anim ? 'anim' : ''}" style="--d:${d}s;--rise:${POD.rise}s">
-      <span class="t">${esc(it.text)}</span>
-      <span class="own">${it.owners.map((o) => `<i style="background:${colorOf(o)}"></i>`).join('')}</span>
-      <div class="blk" style="height:${heights[place]}px;background:${colors[place]}"><b>${it.place}</b><span><em class="count" data-total="${it.total}" data-delay="${d + POD.rise}">${anim ? 0 : it.total}</em> TOKENS</span>${it.tb != null ? `<span class="tbbadge">TIE-BREAK ${it.tb}</span>` : ''}</div>
+  const pods = slotOrder.map((place) => {
+    const g = groups[place];
+    const d = delay[place];
+    const total = g[0].total;
+    const names = g.map((it) => `<div class="pentry"><span class="t">${esc(it.text)}</span>
+      <span class="own">${it.owners.map((o) => `<i style="background:${colorOf(o)}"></i>`).join('')}</span></div>`).join('');
+    const tb = g.find((it) => it.tb != null);
+    return `<div class="pod ${anim ? 'anim' : ''} ${g.length > 1 ? 'multi' : ''}" style="--d:${d}s;--rise:${POD.rise}s">
+      ${names}
+      <div class="blk" style="height:${heights[place]}px;background:${colors[place]}"><b>${place}</b>${g.length > 1 ? '<span class="tieb2">SHARED</span>' : ''}<span><em class="count" data-total="${total}" data-delay="${d + POD.rise}">${anim ? 0 : total}</em> TOKENS</span>${g.length === 1 && tb ? `<span class="tbbadge">TIE-BREAK ${tb.tb}</span>` : ''}</div>
     </div>`;
   }).join('');
-  const rest = main.slice(3, 8).map((it) => `${it.place} ${esc(it.text)}${it.tb != null ? ` (${it.total} · tie-break ${it.tb})` : ''}`).join(' · ');
+  const rest = main.slice(onPod.length, onPod.length + 5).map((it) => `${it.place} ${esc(it.text)}${it.tb != null ? ` (${it.total} · tie-break ${it.tb})` : ''}`).join(' · ');
   return `<div class="results" style="position:absolute;inset:0;padding:32px 56px;display:flex;flex-direction:column;align-items:center;gap:14px">
     <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
       <span class="px" style="background:var(--blue);font-size:16px;padding:10px 16px;letter-spacing:6px">FINAL SCORES</span>

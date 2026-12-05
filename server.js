@@ -111,11 +111,14 @@ function standings(room) {
     // Host has locked the order on the Final Selections screen.
     const idx = new Map(room.finalOrder.map((x, i) => [x, i]));
     main.sort((a, b) => (idx.has(a.id) ? idx.get(a.id) : 1e6) - (idx.has(b.id) ? idx.get(b.id) : 1e6) || cmp(a, b));
-    main.forEach((it, i) => { it.shared = i > 0 && room.shared.includes(it.id); it.place = it.shared ? main[i - 1].place : i + 1; });
+    main.forEach((it, i) => { it.shared = i > 0 && room.shared.includes(it.id); const prev = main[i - 1]; it.place = !prev ? 1 : it.shared ? prev.place : prev.place + 1; it.pos = it.shared ? prev.pos : i + 1; });
   } else {
     main.forEach((it, i) => {
       const prev = main[i - 1];
-      it.place = prev && same(prev, it) && (prev.bump || 0) === (it.bump || 0) ? prev.place : i + 1;
+      const tie = prev && same(prev, it) && (prev.bump || 0) === (it.bump || 0);
+      // Dense places (1,1,2,2,3): ties don't use up the next place. pos keeps the standard rank for cut-offs.
+      it.place = !prev ? 1 : tie ? prev.place : prev.place + 1;
+      it.pos = tie ? prev.pos : i + 1;
     });
   }
   return { main, hm };
@@ -280,9 +283,9 @@ const actions = {
     need(b.phase !== 'tiebreak', 'Start a tie-break from final selections');
     if (r.tie) r.tie = null;
     if (b.phase === 'round2' && !R2_PHASES.includes(r.phase)) {
-      // Finalists: everything placed in the top 8 after round 1, ties at 8th included.
+      // Finalists: the top 8 positions after round 1, ties at 8th included.
       const main = standings(r).main;
-      r.r2 = { ids: main.filter((it) => it.place <= R2_SIZE).map((it) => it.id), tokens: {} };
+      r.r2 = { ids: main.filter((it) => it.pos <= R2_SIZE).map((it) => it.id), tokens: {} };
       r.finalOrder = null; r.finalIds = null; r.shared = [];
       for (const it of Object.values(r.items)) { delete it.tbCount; delete it.tieDone; }
     }
