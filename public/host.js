@@ -86,6 +86,7 @@ function slotsHtml() {
 }
 
 // ---------------- WALL (submit + reveal) ----------------
+const hmSeen = new Set(), hmLast = {};
 function wall() {
   const cols = S.players.map((p) => {
     const mine = S.items.filter((i) => i.submitter === p.id);
@@ -100,8 +101,12 @@ function wall() {
       return `<div class="card up ${isNew ? 'flipnew' : ''} ${it.hm ? 'hm' : ''} ${selected.has(it.id) ? 'sel' : ''}" data-sel="${it.id}" data-drag="${it.id}" draggable="${S.phase === 'reveal'}" style="border-color:${p.color};box-shadow:3px 3px 0 ${p.color}">${esc(it.text)}${own}</div>`;
     };
     const slots = [0, 1, 2].map((n) => card(main[n])).join('');
-    const hmCards = hm.slice(0, 1).map((it) => card(it)).join('');
-    const extra = hm.length > 1 ? ` · +${hm.length - 1} HM` : '';
+    // One HM slot: shows the most recently revealed HM (face-down until the first is revealed).
+    const revHm = hm.filter((i) => i.revealed && !i.merged);
+    for (const i of revHm) if (!hmSeen.has(i.id)) { hmSeen.add(i.id); hmLast[p.id] = i.id; }
+    const hmPick = hm.find((i) => i.id === hmLast[p.id]) || revHm[revHm.length - 1] || hm[0];
+    const hmCards = hmPick ? `<div class="hmtag" style="color:${p.color}">HONORABLE MENTION</div>${card(hmPick)}` : '';
+    const extra = hm.length ? ` · ${revHm.length}/${hm.length} HM` : '';
     return `<div class="pcol">
       <div class="phead" style="border-color:${p.color}"><i class="sw" style="background:${p.color}"></i><span class="n">${esc(p.name)}</span>${p.done ? '<span class="donechk" title="Done submitting">✓</span>' : ''}<span class="c">${p.revealedCount}/${p.itemCount}${extra}</span></div>
       ${slots}${hmCards}
@@ -169,9 +174,9 @@ function board() {
 
   return `
   <div class="top">
-    <div style="display:flex;align-items:center;gap:16px;min-width:0">
-      <span class="px" style="background:${r2 ? 'var(--cyan);color:var(--bg)' : 'var(--blue)'};font-size:14px;padding:10px 14px;letter-spacing:4px;flex:none">${r2 ? 'ROUND 2 · TOP 8' : 'ROUND 1 · HIGH SCORES'}</span>
-      <span style="font-size:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(S.prompt)}</span>
+    <div class="titlestack">
+      <span class="ptitle">${esc(S.prompt)}</span>
+      <span class="px rsub" style="background:${r2 ? 'var(--cyan);color:var(--bg)' : 'var(--blue)'}">${r2 ? 'ROUND 2 · TOP 8' : 'ROUND 1 · HIGH SCORES'}</span>
     </div>
     <div class="phases">${['submit', 'reveal', 'vote', 'round2', 'final', 'results'].map((ph) => `<button data-phase="${ph}" style="all:unset"><span class="${S.phase === ph ? 'on' : ''}">${PHASE_LABEL[ph]}</span></button>`).join('')}</div>
   </div>

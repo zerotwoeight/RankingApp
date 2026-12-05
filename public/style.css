@@ -52,8 +52,8 @@ button:not(:disabled):hover { filter: brightness(1.12); }
 .host { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .stage { width: 1280px; height: 720px; transform-origin: center; padding: 32px 48px; display: flex; flex-direction: column; gap: 20px; position: relative; flex: none; }
 .top { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
-.phases { display: flex; gap: 6px; font-family: var(--pixel); font-size: 11px; }
-.phases span { padding: 10px 12px; color: var(--muted); border: 2px solid var(--line); }
+.phases { display: flex; flex: none; gap: 6px; font-family: var(--pixel); font-size: 11px; }
+.phases span { display: inline-block; white-space: nowrap; padding: 10px 12px; color: var(--muted); border: 2px solid var(--line); }
 .phases span.on { background: var(--pink); color: var(--bg); border-color: var(--pink); }
 .prompt-line { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .prompt-line .p { font-size: 40px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -88,7 +88,12 @@ button:not(:disabled):hover { filter: brightness(1.12); }
 .card.up { background: var(--text); color: var(--bg); }
 .card.flipnew { animation: flip .5s ease-out; }
 .card.down { border-style: dashed; justify-content: center; font-family: var(--pixel); font-size: 16px; background-image: repeating-linear-gradient(45deg, rgba(255,255,255,.05) 0 6px, transparent 6px 12px); }
-.card.hm { height: 30px; font-size: 20px; opacity: .85; }
+.card.hm { height: 30px; font-size: 18px; margin-left: 14px; border-width: 2px; border-style: dotted; box-shadow: none !important; }
+.card.hm.up { background: transparent; color: var(--text); }
+.hmtag { font-family: var(--pixel); font-size: 8px; letter-spacing: 2px; margin: 6px 0 -2px 14px; opacity: .8; }
+.titlestack { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-width: 0; }
+.titlestack .ptitle { font-size: 38px; line-height: 1; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.titlestack .rsub { font-size: 11px; padding: 6px 10px; letter-spacing: 3px; }
 .card.sel { outline: 4px solid var(--cyan); outline-offset: 2px; }
 .card.up { cursor: pointer; }
 .card .own { position: absolute; right: 3px; top: 3px; display: flex; gap: 2px; }
